@@ -1,0 +1,58 @@
+flowchart TB
+    classDef nodo fill:#E8F0FA,stroke:#1F3A5F,color:#12263A
+    classDef ext fill:#FDF2E3,stroke:#B5751A,color:#4A3208
+    classDef datos fill:#E9F5EC,stroke:#2C6E49,color:#123524
+
+    subgraph CANALES["Dispositivos cliente"]
+        WEB["Banca digital web<br/>navegador"]:::nodo
+        MOV["App movil BancoNew<br/>iOS / Android"]:::nodo
+        SUC["Terminal de sucursal"]:::nodo
+    end
+
+    CDN["WAF y API Gateway<br/>TLS 1.3, OAuth2, rate limiting"]:::nodo
+
+    subgraph CLUSTER["Cluster Kubernetes - namespace banconew"]
+        direction TB
+        ING["Ingress Controller<br/>NGINX"]:::nodo
+        subgraph PODS["Deployment polizas-api - 3 a 12 replicas"]
+            P1["Pod polizas-api<br/>JRE 21 Alpine<br/>requests 250m/512Mi"]:::nodo
+            P2["Pod polizas-api"]:::nodo
+            P3["Pod polizas-api"]:::nodo
+        end
+        HPA["HorizontalPodAutoscaler<br/>CPU 70%"]:::nodo
+        CFG["ConfigMap + Secret<br/>External Configuration Store"]:::nodo
+        OBS["Prometheus + Grafana<br/>scrape /actuator/prometheus"]:::nodo
+    end
+
+    subgraph DATOS["Servicios gestionados"]
+        DB[("PostgreSQL 16<br/>alta disponibilidad<br/>replica de lectura")]:::datos
+        CACHE[("Redis<br/>cache de catalogo")]:::datos
+    end
+
+    subgraph EXTERNOS["Sistemas de BancoNew"]
+        CORE["Core Bancario<br/>REST sobre mTLS"]:::ext
+        MAIL["Proveedor de notificaciones<br/>correo y SMS"]:::ext
+        BUS["Bus de eventos<br/>Kafka"]:::ext
+    end
+
+    WEB --> CDN
+    MOV --> CDN
+    SUC --> CDN
+    CDN --> ING
+    ING --> P1
+    ING --> P2
+    ING --> P3
+    HPA -.escala.-> PODS
+    CFG -.inyecta variables.-> PODS
+    PODS -->|JDBC pool| DB
+    PODS -->|cache aside| CACHE
+    PODS -->|circuit breaker| CORE
+    PODS --> MAIL
+    PODS --> BUS
+    PODS -.metricas.-> OBS
+
+    style CANALES fill:#F7FAFF,stroke:#9AA9BD,color:#12263A
+    style CLUSTER fill:#F7FAFF,stroke:#9AA9BD,color:#12263A
+    style PODS fill:#FFFFFF,stroke:#9AA9BD,color:#12263A
+    style DATOS fill:#F4FBF6,stroke:#8FBFA3,color:#123524
+    style EXTERNOS fill:#FFFAF2,stroke:#D6B27A,color:#4A3208

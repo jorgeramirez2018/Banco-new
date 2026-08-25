@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe tecnico - Sistema de Gestion de Polizas BancoNew</title>
+<style>
+  :root {
+    --azul: #1F3A5F;
+    --azul-claro: #E8F0FA;
+    --gris: #4A5568;
+    --borde: #C9D3E0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 9.1pt;
+    line-height: 1.32;
+    color: #12263A;
+    margin: 0;
+  }
+  h1, h2, h3, h4 { color: var(--azul); line-height: 1.25; }
+  h1 { font-size: 15pt; margin: 0 0 8px; border-bottom: 2px solid var(--azul); padding-bottom: 6px; }
+  h2 { font-size: 11.5pt; margin: 13px 0 5px; }
+  h3 { font-size: 10pt; margin: 10px 0 3px; }
+  p { margin: 0 0 6px; text-align: justify; }
+  ul, ol { margin: 0 0 8px; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 5px 0 8px; font-size: 8pt; }
+  th { background: var(--azul); color: #fff; text-align: left; padding: 3.5px 5px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--borde); padding: 3px 5px; vertical-align: top; }
+  tr:nth-child(even) td { background: #F7FAFF; }
+  code { font-family: "Courier New", monospace; font-size: 8.8pt; background: #F1F5F9; padding: 1px 3px; border-radius: 2px; }
+  pre { background: #F7FAFF; border: 1px solid var(--borde); border-left: 3px solid var(--azul);
+        padding: 8px 10px; font-family: "Courier New", monospace; font-size: 7.8pt; line-height: 1.3;
+        white-space: pre-wrap; margin: 6px 0 12px; }
+  .pagina { page-break-after: always; padding: 0; }
+  .pagina:last-child { page-break-after: auto; }
+  figure { margin: 8px 0 10px; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--borde); }
+  figcaption { font-size: 8.5pt; color: var(--gris); margin-top: 5px; font-style: italic; }
+  .portada { text-align: center; padding-top: 120px; }
+  .portada .marca { font-size: 12pt; letter-spacing: 3px; color: var(--gris); text-transform: uppercase; }
+  .portada h1 { border: none; font-size: 26pt; margin: 30px 40px 10px; }
+  .portada .sub { font-size: 13pt; color: var(--gris); margin-bottom: 60px; }
+  .portada .datos { display: inline-block; text-align: left; border-top: 2px solid var(--azul);
+                    border-bottom: 2px solid var(--azul); padding: 16px 30px; font-size: 11pt; }
+  .portada .datos b { color: var(--azul); }
+  .nota { background: var(--azul-claro); border-left: 3px solid var(--azul); padding: 8px 10px; margin: 8px 0 12px; font-size: 9.5pt; }
+  .ref { text-indent: -22px; padding-left: 22px; margin-bottom: 6px; font-size: 9pt; }
+  .dos-col { display: flex; gap: 14px; }
+  .dos-col > div { flex: 1; }
+  .tag { display: inline-block; background: var(--azul-claro); color: var(--azul); border: 1px solid var(--borde);
+         border-radius: 3px; padding: 1px 6px; font-size: 8.5pt; margin: 0 3px 3px 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<section class="pagina portada">
+  <div class="marca">Arquitectura de Software</div>
+  <h1>Sistema de Gestion de Polizas de Seguros para BancoNew</h1>
+  <div class="sub">Diseno e implementacion bajo arquitectura hexagonal<br>orientada a la nube</div>
+  <div class="datos">
+    <p><b>Actividad 2:</b> Orquestando Codigos, la Sinfonia de los Sistemas</p>
+    <p><b>Modalidad:</b> Aprendizaje Basado en Proyectos, trabajo en equipo</p>
+    <p><b>Equipo:</b> ______________________________________</p>
+    <p><b>Lider del equipo:</b> ______________________________</p>
+    <p><b>Docente:</b> ________________________________________</p>
+    <p><b>Fecha:</b> 17 de agosto de 2026</p>
+    <p><b>Repositorio:</b> github.com/&lt;organizacion&gt;/polizas-banconew</p>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section class="pagina">
+  <h1>Tabla de contenido</h1>
+  <table>
+    <tr><td style="width:70%">1. Introduccion y contexto del caso</td><td>3</td></tr>
+    <tr><td>2. Analisis de requisitos</td><td>4</td></tr>
+    <tr><td>3. Diseno de la arquitectura</td><td>7</td></tr>
+    <tr><td>4. Modelado UML</td><td>9</td></tr>
+    <tr><td>5. Seleccion y justificacion de patrones de diseno</td><td>13</td></tr>
+    <tr><td>6. Implementacion del prototipo</td><td>16</td></tr>
+    <tr><td>7. Verificacion de los atributos de calidad</td><td>18</td></tr>
+    <tr><td>8. Conclusiones</td><td>19</td></tr>
+    <tr><td>9. Referencias</td><td>20</td></tr>
+  </table>
+
+  <h2>Resumen ejecutivo</h2>
+  <p>BancoNew comercializa seguros a traves de su banca digital, pero toda la logica de polizas vive incrustada
+  en el core bancario. Esa decision, razonable cuando el banco vendia un unico producto de vida, hoy tiene
+  tres consecuencias medibles: cualquier ajuste tarifario obliga a desplegar el core completo, una
+  indisponibilidad del core deja sin servicio la venta de seguros y el equipo de seguros no puede evolucionar
+  su producto sin negociar ventanas de despliegue con el equipo de nucleo bancario.</p>
+  <p>Este informe documenta el diseno y la implementacion de un servicio autonomo de gestion de polizas
+  construido sobre <b>arquitectura hexagonal</b>. El resultado es un prototipo funcional en Java 21 y Spring Boot 3.3,
+  organizado en cuatro modulos Maven donde la regla de dependencia apunta siempre hacia el nucleo de negocio,
+  con doce casos de uso implementados, trece patrones de diseno aplicados de forma justificada y un despliegue
+  contenerizado con manifiestos de Kubernetes, autoescalado y pipeline de integracion continua.</p>
+  <p>La decision arquitectonica central es sencilla de enunciar y dificil de sostener sin disciplina: el dominio
+  del seguro no debe conocer la tecnologia que lo rodea. El modulo <code>polizas-domain</code> no declara ni una
+  sola dependencia en su archivo <code>pom.xml</code>, de modo que la separacion no es un acuerdo verbal del equipo
+  sino una restriccion que el compilador hace cumplir.</p>
+
+  <div class="nota">
+    <b>Entregables asociados a este informe.</b> Codigo fuente completo del prototipo con pruebas automatizadas,
+    seis diagramas UML en formato editable e imagen, manifiestos de despliegue para Docker y Kubernetes,
+    y documentacion de API generada con OpenAPI.
+  </div>
+</section>
+
+<!-- ================= 1. INTRODUCCION ================= -->
+<section class="pagina">
+  <h1>1. Introduccion y contexto del caso</h1>
+
+  <h2>1.1 La empresa y su situacion</h2>
+  <p>BancoNew es una entidad financiera de tamano medio que, ademas de sus productos bancarios tradicionales,
+  distribuye seguros de vida, automoviles, hogar y desempleo a traves de su red digital y de su fuerza comercial
+  en sucursal. La operacion de seguros crecio como un modulo del core bancario y arrastra las limitaciones
+  de esa decision original.</p>
+
+  <h2>1.2 Problemas identificados</h2>
+  <table>
+    <tr><th style="width:22%">Problema</th><th>Manifestacion actual</th><th style="width:26%">Impacto en el negocio</th></tr>
+    <tr><td>Acoplamiento con el core</td><td>Las reglas de tarifa viven en procedimientos almacenados del core bancario</td><td>Cada cambio de tarifa exige desplegar el core y una ventana nocturna</td></tr>
+    <tr><td>Fallo en cascada</td><td>Una caida del core deja sin cotizacion, emision y consulta de polizas</td><td>Perdida directa de venta y de reputacion</td></tr>
+    <tr><td>Escalabilidad rigida</td><td>El sistema escala como un bloque unico</td><td>Sobrecosto de infraestructura en campanas comerciales</td></tr>
+    <tr><td>Trazabilidad insuficiente</td><td>No existe registro homogeneo de eventos del ciclo de la poliza</td><td>Dificultad para atender requerimientos del regulador</td></tr>
+    <tr><td>Cobros duplicados</td><td>Los reintentos del canal generan dobles debitos de prima</td><td>Reclamaciones de clientes y ajustes contables manuales</td></tr>
+  </table>
+
+  <h2>1.3 Objetivo del proyecto</h2>
+  <p>Disenar e implementar un sistema de gestion de polizas modular, escalable y desplegable en la nube, que
+  aisle las reglas del negocio asegurador de la tecnologia que las soporta y que resista la indisponibilidad
+  de los sistemas de los que depende.</p>
+
+  <h3>Objetivos especificos</h3>
+  <ol>
+    <li>Levantar y documentar los requisitos funcionales y no funcionales del dominio de polizas.</li>
+    <li>Disenar la arquitectura con notacion UML en sus vistas de casos de uso, estructura, comportamiento y despliegue.</li>
+    <li>Seleccionar patrones de diseno pertinentes, con enfasis en los patrones propios de entornos de nube, y justificar cada eleccion.</li>
+    <li>Implementar un prototipo funcional que evidencie la arquitectura y los patrones seleccionados.</li>
+    <li>Preparar el artefacto para ejecucion en la nube mediante contenedores, orquestacion y automatizacion del despliegue.</li>
+  </ol>
+
+  <h2>1.4 Alcance</h2>
+  <div class="dos-col">
+    <div>
+      <h3>Incluido</h3>
+      <ul>
+        <li>Registro de clientes y validacion de su cuenta contra el core bancario.</li>
+        <li>Catalogo de productos por ramo.</li>
+        <li>Cotizacion con tarifa diferenciada por ramo y segmento comercial.</li>
+        <li>Emision de poliza y generacion del plan de cuotas.</li>
+        <li>Debito automatico de primas con garantia de idempotencia.</li>
+        <li>Suspension por mora, rehabilitacion, cancelacion y renovacion.</li>
+        <li>Ciclo completo de siniestros hasta el pago de la indemnizacion.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Excluido en esta iteracion</h3>
+      <ul>
+        <li>Reaseguro y cesion de riesgo.</li>
+        <li>Contabilidad tecnica y reservas actuariales.</li>
+        <li>Comisiones e intermediarios.</li>
+        <li>Autenticacion de usuario final, delegada al API Gateway corporativo.</li>
+        <li>Interfaz grafica, el prototipo expone API y documentacion OpenAPI.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>1.5 Metodologia de trabajo</h2>
+  <p>El equipo aplico Aprendizaje Basado en Proyectos en cuatro fases: levantamiento de requisitos, diseno
+  arquitectonico con UML, seleccion de patrones e implementacion iterativa con pruebas automatizadas. El
+  control de versiones se llevo en Git con commits atomicos por incremento funcional.</p>
+</section>
+
+<!-- ================= 2. REQUISITOS ================= -->
+<section class="pagina">
+  <h1>2. Analisis de requisitos</h1>
+
+  <h2>2.1 Tecnicas empleadas</h2>
+  <p>El levantamiento combino tres tecnicas complementarias. Primero, un <b>analisis del caso de estudio</b> para
+  extraer los procesos del negocio asegurador. Segundo, <b>identificacion de actores y casos de uso</b>, que
+  delimito la frontera del sistema y separo lo que el sistema hace de lo que delega en terceros. Tercero,
+  <b>escenarios de atributos de calidad</b> segun el enfoque de Bass, Clements y Kazman (2021), que convierte
+  afirmaciones vagas como "el sistema debe ser resiliente" en estimulos, respuestas y medidas verificables.</p>
+
+  <h2>2.2 Actores del sistema</h2>
+  <table>
+    <tr><th style="width:24%">Actor</th><th style="width:18%">Tipo</th><th>Responsabilidad frente al sistema</th></tr>
+    <tr><td>Cliente asegurado</td><td>Primario, humano</td><td>Consulta el catalogo, consulta sus polizas y reporta siniestros</td></tr>
+    <tr><td>Asesor comercial</td><td>Primario, humano</td><td>Cotiza, emite y cancela polizas en nombre del cliente</td></tr>
+    <tr><td>Analista de siniestros</td><td>Primario, humano</td><td>Analiza, decide y ordena el pago de las reclamaciones</td></tr>
+    <tr><td>Proceso programado</td><td>Primario, sistema</td><td>Ejecuta el cobro periodico de primas y avisa las renovaciones</td></tr>
+    <tr><td>Core bancario</td><td>Secundario, sistema</td><td>Valida cuentas, ejecuta debitos de prima y abonos de indemnizacion</td></tr>
+    <tr><td>Proveedor de notificaciones</td><td>Secundario, sistema</td><td>Entrega correos y mensajes al cliente</td></tr>
+  </table>
+
+  <h2>2.3 Requisitos funcionales</h2>
+  <table>
+    <tr><th style="width:9%">Codigo</th><th style="width:30%">Requisito</th><th>Criterio de aceptacion</th><th style="width:11%">Prioridad</th></tr>
+    <tr><td>RF-01</td><td>Registrar cliente</td><td>El sistema valida documento unico, mayoria de edad y cuenta activa en el core antes de crear al tomador</td><td>Alta</td></tr>
+    <tr><td>RF-02</td><td>Consultar catalogo</td><td>Devuelve solo productos activos con sus coberturas, limites y plazo</td><td>Alta</td></tr>
+    <tr><td>RF-03</td><td>Cotizar poliza</td><td>Calcula la prima segun el ramo y devuelve una poliza en estado COTIZADA con su plan tentativo</td><td>Alta</td></tr>
+    <tr><td>RF-04</td><td>Emitir poliza</td><td>Solo emite desde COTIZADA, verifica la cuenta de debito y genera el plan de cuotas</td><td>Alta</td></tr>
+    <tr><td>RF-05</td><td>Consultar poliza</td><td>Permite busqueda por identificador, por numero de poliza y por cliente</td><td>Media</td></tr>
+    <tr><td>RF-06</td><td>Debitar prima</td><td>Ejecuta el cargo contra el core y registra referencia. Un reintento con la misma clave no genera un segundo cargo</td><td>Alta</td></tr>
+    <tr><td>RF-07</td><td>Suspender por mora</td><td>Al fallar el cobro de una cuota vencida la poliza pasa a SUSPENDIDA y se notifica al cliente</td><td>Alta</td></tr>
+    <tr><td>RF-08</td><td>Rehabilitar poliza</td><td>Un pago exitoso sobre una poliza suspendida restablece la cobertura</td><td>Media</td></tr>
+    <tr><td>RF-09</td><td>Cancelar poliza</td><td>Exige motivo, deja trazabilidad y no admite cancelar lo ya cancelado o vencido</td><td>Media</td></tr>
+    <tr><td>RF-10</td><td>Renovar poliza</td><td>Habilitada 45 dias antes del vencimiento, recalcula prima y crea la poliza sucesora</td><td>Media</td></tr>
+    <tr><td>RF-11</td><td>Reportar siniestro</td><td>Solo admite hechos dentro de la vigencia, con poliza VIGENTE, dentro de los 30 dias siguientes y por un monto no superior a la suma asegurada</td><td>Alta</td></tr>
+    <tr><td>RF-12</td><td>Analizar y decidir siniestro</td><td>Transiciones controladas REPORTADO, EN_ANALISIS, APROBADO o RECHAZADO, siempre con sustento</td><td>Alta</td></tr>
+    <tr><td>RF-13</td><td>Pagar indemnizacion</td><td>Abona en la cuenta del asegurado y marca el caso como PAGADO solo si el core confirma</td><td>Alta</td></tr>
+    <tr><td>RF-14</td><td>Consultar plan de cuotas</td><td>Lista las cuotas con su estado, vencimiento y referencia de pago</td><td>Baja</td></tr>
+    <tr><td>RF-15</td><td>Registrar traza de auditoria</td><td>Cada evento relevante del ciclo de vida queda registrado con tipo, agregado e instante</td><td>Alta</td></tr>
+  </table>
+</section>
+
+<section class="pagina">
+  <h2>2.4 Requisitos no funcionales</h2>
+  <p>Cada requisito se expresa como un escenario medible. Un requisito no funcional que no se puede medir no
+  se puede verificar, y por tanto no sirve como criterio de diseno.</p>
+  <table>
+    <tr><th style="width:9%">Codigo</th><th style="width:18%">Atributo (ISO/IEC 25010)</th><th>Escenario y medida</th></tr>
+    <tr><td>RNF-01</td><td>Rendimiento</td><td>Ante 200 cotizaciones por segundo, el percentil 95 de la latencia se mantiene por debajo de 400 ms</td></tr>
+    <tr><td>RNF-02</td><td>Escalabilidad</td><td>El servicio escala de 3 a 12 replicas de forma automatica cuando el uso de CPU supera el 70 % durante dos minutos</td></tr>
+    <tr><td>RNF-03</td><td>Disponibilidad</td><td>Disponibilidad mensual del 99,9 % del servicio de consulta y emision</td></tr>
+    <tr><td>RNF-04</td><td>Tolerancia a fallos</td><td>Ante una caida del core bancario, el sistema responde de forma degradada en menos de 3 s y no propaga la excepcion al cliente</td></tr>
+    <tr><td>RNF-05</td><td>Consistencia transaccional</td><td>La emision de una poliza y la creacion de su plan de cuotas ocurren en una unica transaccion o no ocurren</td></tr>
+    <tr><td>RNF-06</td><td>Idempotencia</td><td>Reenviar la misma orden de cobro con identica clave produce exactamente un movimiento contable</td></tr>
+    <tr><td>RNF-07</td><td>Modificabilidad</td><td>Anadir un ramo nuevo no exige modificar clases existentes, solo agregar una estrategia y registrarla</td></tr>
+    <tr><td>RNF-08</td><td>Portabilidad</td><td>El mismo artefacto se ejecuta en local, en Docker y en Kubernetes cambiando solo variables de entorno</td></tr>
+    <tr><td>RNF-09</td><td>Observabilidad</td><td>El servicio expone salud, metricas y estado de los cortacircuitos en endpoints estandar</td></tr>
+    <tr><td>RNF-10</td><td>Seguridad</td><td>Los datos sensibles se enmascaran en las respuestas, el contenedor corre sin privilegios y los secretos no viajan en la imagen</td></tr>
+    <tr><td>RNF-11</td><td>Mantenibilidad</td><td>Cobertura de pruebas del nucleo de dominio superior al 80 %, verificada en cada integracion</td></tr>
+    <tr><td>RNF-12</td><td>Trazabilidad</td><td>Todo cambio de estado de una poliza o de un siniestro genera un evento auditable</td></tr>
+  </table>
+
+  <h2>2.5 Reglas de negocio</h2>
+  <table>
+    <tr><th style="width:9%">Codigo</th><th>Regla</th><th style="width:32%">Donde se hace cumplir</th></tr>
+    <tr><td>RN-01</td><td>El tomador debe ser mayor de 18 anios</td><td>Constructor del agregado <code>Cliente</code></td></tr>
+    <tr><td>RN-02</td><td>La suma asegurada debe estar dentro de los limites suscritos del producto</td><td><code>ProductoSeguro.validarSumaAsegurada</code></td></tr>
+    <tr><td>RN-03</td><td>Solo se emite una poliza en estado COTIZADA y con la cotizacion vigente</td><td><code>Poliza.emitir</code></td></tr>
+    <tr><td>RN-04</td><td>El debito automatico exige una cuenta de cargo declarada</td><td>Invariante del constructor de <code>Poliza</code></td></tr>
+    <tr><td>RN-05</td><td>Un siniestro solo procede si la poliza esta VIGENTE y el hecho ocurrio dentro de la vigencia</td><td><code>Poliza.validarCoberturaEn</code></td></tr>
+    <tr><td>RN-06</td><td>El monto reclamado no puede superar la suma asegurada</td><td><code>Poliza.validarMontoReclamado</code></td></tr>
+    <tr><td>RN-07</td><td>El siniestro debe reportarse dentro de los 30 dias siguientes al hecho</td><td><code>Siniestro.reportar</code></td></tr>
+    <tr><td>RN-08</td><td>El monto aprobado nunca supera al reclamado</td><td><code>Siniestro.aprobar</code></td></tr>
+    <tr><td>RN-09</td><td>La renovacion se habilita 45 dias antes del vencimiento</td><td><code>Poliza.renovar</code></td></tr>
+    <tr><td>RN-10</td><td>Los importes solo se operan entre si cuando comparten moneda</td><td>Objeto de valor <code>Dinero</code></td></tr>
+    <tr><td>RN-11</td><td>El segmento comercial otorga descuento: 0 % estandar, 5 % preferente, 10 % patrimonial</td><td><code>SegmentoCliente</code> y <code>CalculadoraPrimaBase</code></td></tr>
+    <tr><td>RN-12</td><td>La cancelacion siempre exige motivo</td><td><code>Poliza.cancelar</code></td></tr>
+  </table>
+  <div class="nota">
+    Observese que la columna de la derecha nunca menciona un controlador, un servicio de aplicacion o una
+    consulta SQL. Todas las reglas viven dentro de los objetos de dominio que las poseen. Esa ubicacion es
+    la que evita el modelo de dominio anemico descrito por Fowler (2002), donde las entidades degeneran en
+    contenedores de datos y la logica se dispersa en servicios sin dueno claro.
+  </div>
+</section>
+
+<!-- ================= 3. ARQUITECTURA ================= -->
+<section class="pagina">
+  <h1>3. Diseno de la arquitectura</h1>
+
+  <h2>3.1 Estilo arquitectonico seleccionado</h2>
+  <p>El sistema adopta <b>arquitectura hexagonal</b> o puertos y adaptadores (Cockburn, 2005), reforzada con
+  los bloques tacticos del diseno guiado por el dominio (Evans, 2004). La aplicacion se comunica con el
+  exterior solo a traves de interfaces que ella misma define, los <b>puertos</b>, implementadas por
+  <b>adaptadores</b> que pueden cambiarse sin tocar el nucleo.</p>
+
+  <h3>Justificacion frente a alternativas</h3>
+  <table>
+    <tr><th style="width:22%">Alternativa</th><th>Por que se descarto</th></tr>
+    <tr><td>Arquitectura en capas clasica</td><td>La capa de dominio termina dependiendo de la de persistencia, que es justamente el acoplamiento que causa el problema actual de BancoNew. Las anotaciones del ORM contaminan las entidades de negocio</td></tr>
+    <tr><td>Microservicios desde el inicio</td><td>Fragmentar un dominio que aun no esta estabilizado multiplica el costo operativo sin beneficio. La hexagonal permite extraer microservicios despues, cuando las fronteras sean evidentes, porque los puertos ya marcan los cortes naturales</td></tr>
+  </table>
+  <p>La hexagonal responde a los tres problemas del caso: aisla las reglas del seguro del core bancario
+  (RNF-04), permite sustituir la persistencia o el canal de entrada sin tocar el negocio (RNF-07) y hace que
+  el nucleo sea comprobable sin levantar infraestructura (RNF-11).</p>
+
+  <figure>
+    <img src="../uml/06-arquitectura-hexagonal.png" alt="Vista hexagonal" style="max-height:150px">
+    <figcaption>Figura 1. Vista de puertos y adaptadores. Las flechas apuntan siempre hacia el dominio.</figcaption>
+  </figure>
+
+  <h2>3.2 Estructura en modulos</h2>
+  <p>La separacion se materializa en cuatro modulos Maven. Esta decision es la que convierte la arquitectura
+  en algo verificable y no en una convencion de nombres de paquetes.</p>
+  <table>
+    <tr><th style="width:24%">Modulo</th><th style="width:26%">Depende de</th><th>Contenido</th></tr>
+    <tr><td><code>polizas-domain</code></td><td>Nada</td><td>Agregados, objetos de valor, servicios de dominio, eventos y excepciones. Java puro</td></tr>
+    <tr><td><code>polizas-application</code></td><td>domain</td><td>Casos de uso, puertos de entrada y de salida, objetos de transferencia</td></tr>
+    <tr><td><code>polizas-infrastructure</code></td><td>application</td><td>Controladores REST, adaptadores JPA, cliente del core bancario, publicacion de eventos, configuracion</td></tr>
+    <tr><td><code>polizas-bootstrap</code></td><td>infrastructure</td><td>Clase de arranque, perfiles y carga del catalogo inicial</td></tr>
+  </table>
+  <p>Como <code>polizas-domain</code> no declara dependencias, escribir <code>import org.springframework...</code>
+  dentro del dominio no compila: la disciplina arquitectonica pasa a depender del compilador y no de la memoria
+  del equipo. Una tercera alternativa, el monolito modular sin inversion de dependencias, se descarto porque
+  ofrece modularidad de codigo pero no impide que manana alguien invoque el ORM desde una regla de negocio.</p>
+
+  <h2>3.3 Decisiones arquitectonicas relevantes</h2>
+  <table>
+    <tr><th style="width:20%">Decision</th><th style="width:40%">Razon</th><th>Consecuencia asumida</th></tr>
+    <tr><td>Modelo de dominio rico</td><td>Las invariantes viven donde estan los datos que protegen</td><td>Requiere mapeo explicito entre dominio y entidades JPA</td></tr>
+    <tr><td>Transaccion por puerto, no por anotacion</td><td>Mantiene la aplicacion libre de Spring mediante <code>GestorTransaccional</code></td><td>El codigo del caso de uso es algo mas verboso</td></tr>
+    <tr><td>Agregados pequenos referenciados por identificador</td><td>Poliza, Siniestro y PagoPrima se guardan por separado, evitando bloqueos amplios</td><td>Consistencia eventual entre agregados en algunos flujos</td></tr>
+    <tr><td>Bloqueo optimista en Poliza</td><td>Dos cobros simultaneos no pueden dejar el estado inconsistente</td><td>El cliente reintenta ante conflicto de version</td></tr>
+  </table>
+</section>
+
+<!-- ================= 4. UML ================= -->
+<section class="pagina">
+  <h1>4. Modelado UML</h1>
+  <p>Se elaboraron cuatro diagramas exigidos por la actividad mas dos complementarios. Cada uno responde a una
+  pregunta distinta sobre el sistema y por eso ninguno sustituye a otro.</p>
+
+  <h2>4.1 Diagrama de casos de uso</h2>
+  <p><b>Pregunta que responde:</b> quien usa el sistema y para que. Delimita la frontera entre lo que el sistema
+  hace y lo que delega. Su relevancia arquitectonica es directa: los casos de uso se convierten uno a uno en
+  puertos de entrada, de modo que este diagrama es el contrato funcional del que nace la capa de aplicacion.</p>
+  <figure>
+    <img src="../uml/01-casos-de-uso.png" alt="Diagrama de casos de uso" style="max-height:560px">
+    <figcaption>Figura 2. Casos de uso agrupados por modulo funcional. El core bancario aparece como actor secundario invocado mediante relaciones de inclusion.</figcaption>
+  </figure>
+  <p>Destaca la relacion de extension entre CU-06 y CU-07: la suspension por mora no es un caso de uso que
+  alguien invoque, sino una consecuencia condicional del cobro fallido. Modelarlo como extension evita
+  disenar un endpoint que nadie deberia llamar a mano.</p>
+</section>
+
+<section class="pagina">
+  <h2>4.2 Diagrama de clases</h2>
+  <p><b>Pregunta que responde:</b> como se estructura el conocimiento del negocio. Muestra los agregados, sus
+  invariantes y la jerarquia de estrategias de tarifa. Es el diagrama que mas influye en la mantenibilidad,
+  porque fija donde vive cada regla.</p>
+  <figure>
+    <img src="../uml/02-clases.png" alt="Diagrama de clases">
+    <figcaption>Figura 3. Modelo de dominio. Los estereotipos identifican objetos de valor, enumeraciones e interfaces.</figcaption>
+  </figure>
+  <p>Tres elementos merecen atencion. Primero, <code>Dinero</code>, <code>NumeroPoliza</code> y
+  <code>PeriodoVigencia</code> son objetos de valor inmutables: encapsulan validaciones que de otro modo se
+  repetirian en cada servicio, y hacen imposible construir un importe negativo o una vigencia invertida.
+  Segundo, <code>Poliza</code> expone verbos del negocio (<code>emitir</code>, <code>suspenderPorMora</code>,
+  <code>renovar</code>) en lugar de metodos de acceso, lo que impide que un cliente externo altere su estado
+  saltandose las reglas. Tercero, la jerarquia de calculadoras concentra en una clase base el esqueleto del
+  calculo y deja a cada subclase unicamente el factor de riesgo de su ramo.</p>
+</section>
+
+<section class="pagina">
+  <h2>4.3 Diagrama de secuencia: emision de poliza</h2>
+  <p><b>Pregunta que responde:</b> como colaboran los objetos en el tiempo durante el flujo mas critico del
+  negocio. Hace visible el limite transaccional, el punto exacto donde se invoca el sistema externo y el
+  camino alternativo cuando ese sistema falla.</p>
+  <figure>
+    <img src="../uml/03-secuencia-emision.png" alt="Secuencia de emision" style="max-height:600px">
+    <figcaption>Figura 4. Emision de poliza con validacion de cuenta, generacion del plan de cuotas y publicacion de eventos.</figcaption>
+  </figure>
+  <p>El diagrama muestra que el controlador no contiene logica: traduce HTTP a una invocacion del puerto de
+  entrada y devuelve el resultado. Tambien evidencia que la llamada al core esta protegida por cortacircuito
+  y reintento, y que el fragmento alternativo termina en un codigo 422 y no en un error 500, porque una cuenta
+  inactiva es una situacion de negocio prevista y no una falla del sistema.</p>
+</section>
+
+<section class="pagina">
+  <h2>4.4 Diagrama de secuencia: ciclo del siniestro</h2>
+  <figure>
+    <img src="../uml/04-secuencia-siniestro.png" alt="Secuencia de siniestro" style="max-height:620px">
+    <figcaption>Figura 5. Aviso, analisis, decision y pago de la indemnizacion con sus dos desenlaces posibles.</figcaption>
+  </figure>
+  <p>La validacion de cobertura no la realiza el servicio de aplicacion sino el propio agregado
+  <code>Poliza</code>. El servicio orquesta, la poliza decide. Esa distincion es la que mantiene el modelo rico
+  y evita que la regla se duplique el dia que aparezca un segundo canal de aviso de siniestros.</p>
+</section>
+
+<section class="pagina">
+  <h2>4.5 Diagrama de despliegue</h2>
+  <p><b>Pregunta que responde:</b> donde se ejecuta cada pieza y como se comunican los nodos. Es el diagrama que
+  conecta el diseno con los atributos de calidad de disponibilidad, escalabilidad y observabilidad.</p>
+  <figure>
+    <img src="../uml/05-despliegue.png" alt="Diagrama de despliegue" style="max-height:620px">
+    <figcaption>Figura 6. Topologia de despliegue en Kubernetes con servicios gestionados y sistemas internos de BancoNew.</figcaption>
+  </figure>
+</section>
+
+<section class="pagina">
+  <h2>4.6 Justificacion conjunta de los diagramas</h2>
+  <table>
+    <tr><th style="width:20%">Diagrama</th><th style="width:28%">Decision que sustenta</th><th>Requisito que verifica</th></tr>
+    <tr><td>Casos de uso</td><td>Definicion de los puertos de entrada</td><td>RF-01 a RF-15, delimitacion del alcance</td></tr>
+    <tr><td>Clases</td><td>Ubicacion de invariantes y estrategias de tarifa</td><td>RN-01 a RN-12, RNF-07 modificabilidad</td></tr>
+    <tr><td>Secuencia de emision</td><td>Limite transaccional e integracion resiliente</td><td>RNF-04 tolerancia a fallos, RNF-05 consistencia</td></tr>
+    <tr><td>Secuencia de siniestro</td><td>Reparto de responsabilidad entre servicio y agregado</td><td>RF-11 a RF-13</td></tr>
+    <tr><td>Despliegue</td><td>Topologia, escalado y observabilidad</td><td>RNF-02, RNF-03, RNF-08, RNF-09</td></tr>
+    <tr><td>Vista hexagonal</td><td>Regla de dependencia entre modulos</td><td>RNF-07, RNF-11</td></tr>
+  </table>
+
+  <h2>4.7 Modelo de datos</h2>
+  <p>El esquema relacional es un detalle de implementacion derivado del modelo de dominio, no su origen. La
+  traduccion la realiza <code>PersistenceMapper</code>, de modo que un cambio de motor o de estrategia de
+  persistencia no altera una sola linea del nucleo.</p>
+  <table>
+    <tr><th style="width:22%">Tabla</th><th>Contenido</th><th style="width:30%">Restricciones relevantes</th></tr>
+    <tr><td><code>clientes</code></td><td>Tomadores del seguro</td><td>Unicidad de tipo y numero de documento</td></tr>
+    <tr><td><code>productos_seguro</code> y <code>producto_coberturas</code></td><td>Catalogo comercial y sus amparos</td><td>Codigo unico de producto</td></tr>
+    <tr><td><code>polizas</code> y <code>poliza_coberturas</code></td><td>Contratos y coberturas contratadas</td><td>Numero de poliza unico, columna de version para bloqueo optimista</td></tr>
+    <tr><td><code>pagos_prima</code></td><td>Plan de cuotas y su estado</td><td>Unicidad de poliza mas numero de cuota, y unicidad de la clave de idempotencia</td></tr>
+    <tr><td><code>siniestros</code></td><td>Reclamaciones</td><td>Numero de caso unico, indice por poliza</td></tr>
+  </table>
+  <div class="nota">
+    La restriccion de unicidad sobre <code>clave_idempotencia</code> es la ultima linea de defensa contra el
+    doble cobro. Aunque dos peticiones concurrentes superen la verificacion en memoria, la base de datos
+    rechaza la segunda insercion. Un invariante critico se protege en mas de un nivel.
+  </div>
+</section>
+
+<!-- ================= 5. PATRONES ================= -->
+<section class="pagina">
+  <h1>5. Seleccion y justificacion de patrones de diseno</h1>
+  <p>Los patrones no se eligieron por catalogo sino por problema. Para cada uno se enuncia la fuerza que
+  resuelve, donde se aplica en el codigo y que se habria perdido de no usarlo.</p>
+
+  <h2>5.1 Patrones estructurales y de comportamiento</h2>
+
+  <h3>Puertos y adaptadores</h3>
+  <p><b>Problema:</b> la logica del seguro esta acoplada a la tecnologia que la rodea.
+  <b>Solucion:</b> la aplicacion define interfaces y la infraestructura las implementa.
+  <b>Evidencia:</b> <code>CoreBancarioPort</code> tiene dos implementaciones intercambiables por configuracion,
+  una simulada y una REST, y ninguna clase de dominio conoce la diferencia.
+  <b>Beneficio medible:</b> el nucleo se prueba sin base de datos ni red.</p>
+
+  <h3>Strategy</h3>
+  <p><b>Problema:</b> cada ramo tarifica distinto y un <code>switch</code> sobre el ramo crece con cada producto
+  hasta volverse inmanejable. <b>Solucion:</b> la interfaz <code>CalculadoraPrima</code> con una implementacion
+  por ramo y un selector que resuelve la estrategia en ejecucion. <b>Beneficio:</b> incorporar el ramo de salud
+  significa anadir una clase y registrarla, sin tocar codigo existente. Es el principio de abierto y cerrado
+  aplicado donde el negocio cambia mas.</p>
+
+  <h3>Template Method</h3>
+  <p><b>Problema:</b> las cuatro estrategias comparten el esqueleto del calculo (prima tecnica, recargo por
+  riesgo, descuento comercial) y solo difieren en el recargo.
+  <b>Solucion:</b> <code>CalculadoraPrimaBase</code> declara el metodo <code>calcular</code> como final y delega
+  en el metodo abstracto <code>factorRiesgo</code>.
+  <b>Beneficio:</b> el orden y la existencia del descuento comercial no pueden olvidarse en una estrategia nueva.</p>
+
+  <h3>Factory</h3>
+  <p><b>Problema:</b> construir una poliza exige validar la suma, generar el numero, calcular la vigencia y
+  decidir la cuenta de debito. Repetir eso en cada caso de uso invita a la inconsistencia.
+  <b>Solucion:</b> <code>PolizaFactory</code> concentra el ensamblaje y la generacion del plan de cuotas.</p>
+
+  <h3>Repository y Adapter</h3>
+  <p><b>Problema:</b> el dominio necesita persistir e integrarse sin conocer como.
+  <b>Solucion:</b> puertos expresados en lenguaje de negocio, como <code>buscarPrimeraCuotaPendiente</code>,
+  implementados por adaptadores JPA y por adaptadores que absorben protocolo, cabeceras y codigos de respuesta
+  del core bancario.</p>
+
+  <h3>Objeto de transferencia y mapeador</h3>
+  <p><b>Problema:</b> exponer entidades de dominio en la API filtra decisiones internas y ata el contrato
+  publico al modelo interno.
+  <b>Solucion:</b> objetos inmutables de entrada y salida, y mapeadores explicitos hacia las entidades de
+  persistencia. La respuesta del cliente, por ejemplo, enmascara la cuenta bancaria (RNF-10).</p>
+
+  <h3>Eventos de dominio con observador</h3>
+  <p><b>Problema:</b> auditoria, notificaciones y analitica son responsabilidades que no pertenecen al caso de uso.
+  <b>Solucion:</b> el dominio publica hechos consumados (<code>PolizaEmitida</code>, <code>PrimaDebitada</code>,
+  <code>SiniestroResuelto</code>) y los suscriptores reaccionan.
+  <b>Beneficio:</b> RF-15 y RNF-12 se satisfacen sin ensuciar la logica de negocio.</p>
+
+  <h2>5.2 Patrones de computacion en la nube</h2>
+  <p>Estos patrones provienen del cuerpo de conocimiento de arquitectura para la nube (Homer et al., 2014;
+  Nygard, 2018) y son los que permiten sobrevivir en un entorno donde la red falla, los nodos se reinician y
+  las dependencias se degradan.</p>
+  <table>
+    <tr><th style="width:19%">Patron</th><th style="width:31%">Fuerza que resuelve</th><th>Implementacion en el prototipo</th></tr>
+    <tr><td>Circuit Breaker</td><td>Un servicio caido convierte cada peticion en una espera inutil que agota los hilos del llamador</td><td>Resilience4j sobre el adaptador del core: ventana de 10 llamadas, apertura al 50 % de fallos, 20 s en estado abierto y transicion automatica a semiabierto</td></tr>
+    <tr><td>Retry con espera exponencial y Timeout</td><td>Muchos fallos en la nube son transitorios, y una dependencia lenta es peor que una caida porque degrada sin avisar</td><td>Tres intentos con espera inicial de 300 ms y multiplicador 2 sobre operaciones seguras de repetir, con tiempos explicitos de conexion y lectura</td></tr>
+    <tr><td>Fallback y degradacion elegante</td><td>Es preferible una respuesta acotada a una excepcion propagada</td><td>Metodos de respaldo que devuelven un resultado no exitoso con codigo <code>CORE-UNAVAILABLE</code></td></tr>
+    <tr><td>Idempotencia</td><td>En una red poco fiable el cliente reintenta y puede duplicar un cobro</td><td>Cabecera <code>Idempotency-Key</code>, consulta previa del pago y restriccion de unicidad en base de datos</td></tr>
+    <tr><td>Cache-Aside</td><td>El catalogo se consulta en cada cotizacion y cambia pocas veces al anio</td><td>Cache sobre el adaptador de productos, sustituible por Redis en el clustre</td></tr>
+    <tr><td>External Configuration Store</td><td>La configuracion incrustada obliga a reconstruir la imagen por cada entorno</td><td>Variables de entorno, ConfigMap y Secret. La misma imagen sirve para todos los ambientes</td></tr>
+    <tr><td>Bulkhead conceptual</td><td>Un fallo en un area no debe consumir los recursos de las demas</td><td>Pool de conexiones acotado y limites de CPU y memoria por pod</td></tr>
+    <tr><td>Health Endpoint Monitoring</td><td>El orquestador necesita saber si un pod puede recibir trafico</td><td>Sondas de arranque, vida y disponibilidad servidas por Actuator</td></tr>
+  </table>
+</section>
+
+<section class="pagina">
+  <h2>5.3 Resumen de patrones y trazabilidad</h2>
+  <table>
+    <tr><th style="width:22%">Patron</th><th style="width:14%">Categoria</th><th style="width:34%">Artefacto</th><th>Requisito atendido</th></tr>
+    <tr><td>Puertos y adaptadores</td><td>Arquitectonico</td><td>Estructura de los cuatro modulos</td><td>RNF-07, RNF-11</td></tr>
+    <tr><td>Strategy</td><td>Comportamiento</td><td><code>CalculadoraPrima</code> y sus cuatro implementaciones</td><td>RF-03, RNF-07</td></tr>
+    <tr><td>Template Method</td><td>Comportamiento</td><td><code>CalculadoraPrimaBase</code></td><td>RN-11</td></tr>
+    <tr><td>Factory</td><td>Creacional</td><td><code>PolizaFactory</code></td><td>RF-03, RF-04</td></tr>
+    <tr><td>Repository</td><td>Arquitectonico</td><td>Puertos <code>*RepositoryPort</code></td><td>RNF-08</td></tr>
+    <tr><td>Adapter</td><td>Estructural</td><td>Adaptadores del core bancario</td><td>RNF-04</td></tr>
+    <tr><td>DTO y Mapper</td><td>Estructural</td><td><code>application/dto</code>, <code>PersistenceMapper</code></td><td>RNF-10</td></tr>
+    <tr><td>Observer y eventos</td><td>Comportamiento</td><td><code>EventoDominio</code>, <code>AuditoriaEventosListener</code></td><td>RF-15, RNF-12</td></tr>
+    <tr><td>Circuit Breaker</td><td>Nube</td><td><code>CoreBancarioRestAdapter</code></td><td>RNF-04</td></tr>
+    <tr><td>Retry y Timeout</td><td>Nube</td><td>Configuracion de Resilience4j y del cliente HTTP</td><td>RNF-04</td></tr>
+    <tr><td>Idempotencia</td><td>Nube</td><td><code>PagoPrimaService</code> y restriccion unica</td><td>RF-06, RNF-06</td></tr>
+    <tr><td>Cache-Aside</td><td>Nube</td><td><code>ProductoPersistenceAdapter</code></td><td>RNF-01</td></tr>
+    <tr><td>External Configuration</td><td>Nube</td><td>ConfigMap, Secret, <code>CoreBancarioProperties</code></td><td>RNF-08</td></tr>
+    <tr><td>Health Endpoint Monitoring</td><td>Nube</td><td>Actuator y sondas de Kubernetes</td><td>RNF-03, RNF-09</td></tr>
+  </table>
+
+  <h2>5.4 Ejemplo de codigo: Strategy y Template Method</h2>
+  <pre>public abstract class CalculadoraPrimaBase implements CalculadoraPrima {
+
+    @Override
+    public final Dinero calcular(SolicitudCotizacion solicitud) {
+        Dinero primaTecnica = primaTecnica(solicitud);
+        Dinero conRecargo   = primaTecnica.multiplicar(factorRiesgo(solicitud));
+        return conRecargo.multiplicar(solicitud.cliente().segmento().factorDescuento());
+    }
+
+    protected abstract BigDecimal factorRiesgo(SolicitudCotizacion solicitud);
+}</pre>
+  <p>Anadir el ramo de salud requiere una clase nueva que extienda esta base y una linea en la configuracion
+  de beans. Ningun archivo existente cambia.</p>
+
+  <h2>5.5 Ejemplo de codigo: idempotencia del cobro</h2>
+  <pre>Optional&lt;PagoPrima&gt; yaProcesado =
+        pagoRepository.buscarPorClaveIdempotencia(comando.claveIdempotencia());
+if (yaProcesado.isPresent()) {
+    return PagoResponse.desde(yaProcesado.get());   // se devuelve el resultado original
+}</pre>
+  <p>El mismo <code>Idempotency-Key</code> enviado dos veces produce dos respuestas identicas y un unico
+  movimiento contable. La prueba de integracion verifica precisamente que la referencia de debito devuelta
+  en el segundo intento coincide con la del primero.</p>
+</section>
+
+<!-- ================= 6. PROTOTIPO ================= -->
+<section class="pagina">
+  <h1>6. Implementacion del prototipo</h1>
+
+  <h2>6.1 Pila tecnologica</h2>
+  <table>
+    <tr><th style="width:26%">Componente</th><th style="width:24%">Tecnologia</th><th>Motivo de la eleccion</th></tr>
+    <tr><td>Lenguaje</td><td>Java 21 LTS</td><td>Registros y expresiones switch modernas reducen el codigo ceremonial del dominio</td></tr>
+    <tr><td>Framework</td><td>Spring Boot 3.3</td><td>Estandar de facto en banca, con soporte de larga duracion</td></tr>
+    <tr><td>Persistencia</td><td>Spring Data JPA, PostgreSQL 16, H2</td><td>PostgreSQL en ejecucion real, H2 en memoria para pruebas rapidas</td></tr>
+    <tr><td>Resiliencia</td><td>Resilience4j 2.2</td><td>Cortacircuito, reintento y metricas integradas con Actuator</td></tr>
+    <tr><td>Documentacion de API</td><td>springdoc-openapi</td><td>Contrato vivo generado del codigo</td></tr>
+    <tr><td>Pruebas</td><td>JUnit 5, AssertJ, Mockito, MockMvc</td><td>Cobertura de dominio, aplicacion e integracion</td></tr>
+    <tr><td>Empaquetado</td><td>Docker multietapa, JRE Alpine</td><td>Imagen reducida, sin herramientas de compilacion y sin usuario root</td></tr>
+    <tr><td>Orquestacion</td><td>Kubernetes</td><td>Autoescalado, sondas de salud y despliegue sin interrupcion</td></tr>
+    <tr><td>Integracion continua</td><td>GitHub Actions</td><td>Compilacion, pruebas y publicacion de imagen en cada cambio</td></tr>
+  </table>
+
+  <h2>6.2 Estructura del repositorio</h2>
+  <pre>polizas-banconew
+├── polizas-domain/          Java puro: agregados, objetos de valor, estrategias, eventos
+├── polizas-application/     Casos de uso, puertos de entrada y salida, DTO
+├── polizas-infrastructure/  REST, JPA, core bancario, eventos, configuracion
+├── polizas-bootstrap/       Arranque, perfiles, carga del catalogo
+├── docs/uml/                Fuentes .mmd e imagenes de los seis diagramas
+├── k8s/                     Namespace, ConfigMap, Secret, Deployment, Service, HPA, PDB
+├── .github/workflows/       Pipeline de integracion continua
+├── Dockerfile               Construccion multietapa
+└── docker-compose.yml       API mas PostgreSQL para demostracion local</pre>
+
+  <h2>6.3 Puesta en marcha</h2>
+  <pre># Ejecucion local con base de datos en memoria
+mvn clean verify
+mvn -pl polizas-bootstrap spring-boot:run
+
+# Ejecucion con PostgreSQL
+docker compose up --build
+
+# Despliegue en el clustre
+kubectl apply -f k8s/
+kubectl -n banconew rollout status deploy/polizas-api</pre>
+  <p>Con el servicio arriba, la documentacion interactiva queda disponible en
+  <code>/swagger-ui.html</code> y el estado de los cortacircuitos en
+  <code>/actuator/circuitbreakers</code>.</p>
+
+  <h2>6.4 Recorrido funcional de la demostracion</h2>
+  <ol>
+    <li>Alta del cliente. El sistema consulta la cuenta en el core y rechaza el registro si esta inactiva.</li>
+    <li>Consulta del catalogo, servida desde cache tras la primera lectura.</li>
+    <li>Cotizacion de un seguro de vida por 100 millones para un cliente preferente: la prima resultante es de 332.500, es decir 350.000 de prima tecnica menos el 5 % de descuento del segmento.</li>
+    <li>Emision. La poliza pasa a VIGENTE y se generan doce cuotas mensuales.</li>
+    <li>Cobro de la primera cuota con <code>Idempotency-Key</code>. Al repetir la misma peticion se devuelve la referencia original sin generar un segundo cargo.</li>
+    <li>Aviso de siniestro dentro de la vigencia, que queda radicado con numero de caso. Un aviso sobre una poliza no emitida se rechaza con codigo 422.</li>
+  </ol>
+</section>
+
+<section class="pagina">
+  <h2>6.5 Estrategia de pruebas</h2>
+  <table>
+    <tr><th style="width:20%">Nivel</th><th style="width:26%">Que verifica</th><th>Ejemplos incluidos</th></tr>
+    <tr><td>Unitarias de dominio</td><td>Reglas e invariantes sin infraestructura</td><td>Transiciones de estado de la poliza, negacion de cobertura fuera de vigencia, aritmetica y escala de <code>Dinero</code>, calculo de prima por ramo y segmento</td></tr>
+    <tr><td>Unitarias de aplicacion</td><td>Orquestacion de casos de uso con dobles de prueba</td><td>Idempotencia del cobro, suspension automatica por mora, publicacion de eventos</td></tr>
+    <tr><td>Integracion</td><td>Flujo extremo a extremo sobre el contexto real</td><td>Alta, cotizacion, emision, cobro repetido y aviso de siniestro sobre H2 con MockMvc</td></tr>
+  </table>
+  <p>La cobertura se mide con JaCoCo en la fase de verificacion y el pipeline publica el reporte como
+  artefacto de la ejecucion.</p>
+
+  <h2>6.6 Preparacion para la nube</h2>
+  <table>
+    <tr><th style="width:28%">Practica</th><th>Implementacion</th></tr>
+    <tr><td>Contenedor sin estado</td><td>Ninguna sesion en memoria, todo el estado reside en la base de datos</td></tr>
+    <tr><td>Configuracion externa</td><td>Toda la configuracion se inyecta por variables de entorno</td></tr>
+    <tr><td>Imagen minima y segura</td><td>Construccion multietapa, JRE Alpine, usuario sin privilegios, sistema de archivos raiz de solo lectura</td></tr>
+    <tr><td>Sondas de salud</td><td>Arranque, vida y disponibilidad diferenciadas</td></tr>
+    <tr><td>Escalado horizontal</td><td>HPA de 3 a 12 replicas segun uso de CPU</td></tr>
+    <tr><td>Despliegue sin interrupcion</td><td>Actualizacion progresiva con cero indisponibilidad y PodDisruptionBudget de dos replicas minimas</td></tr>
+    <tr><td>Observabilidad</td><td>Metricas en formato Prometheus y traza de auditoria en un registro dedicado</td></tr>
+    <tr><td>Apagado ordenado</td><td>Cierre elegante para no truncar transacciones en curso</td></tr>
+  </table>
+
+  <h2>6.7 Evidencia de la aplicacion de la arquitectura</h2>
+  <p>Tres verificaciones permiten comprobar que la arquitectura descrita es la que efectivamente se
+  implemento y no una descripcion aspiracional:</p>
+  <ol>
+    <li>El archivo <code>polizas-domain/pom.xml</code> no declara ninguna dependencia. Cualquier intento de
+    importar Spring o JPA en el dominio rompe la compilacion.</li>
+    <li>Las pruebas de dominio y de aplicacion se ejecutan sin levantar el contexto de Spring ni una base de
+    datos, lo que solo es posible si el nucleo esta realmente aislado.</li>
+    <li>Cambiar la variable <code>CORE_BANCARIO_MODO</code> conmuta entre el adaptador simulado y el adaptador
+    REST sin recompilar ni modificar una linea de la capa de aplicacion.</li>
+  </ol>
+</section>
+
+<!-- ================= 7. CALIDAD ================= -->
+<section class="pagina">
+  <h1>7. Verificacion de los atributos de calidad</h1>
+  <table>
+    <tr><th style="width:14%">Requisito</th><th style="width:34%">Mecanismo de diseno</th><th>Como se verifica</th></tr>
+    <tr><td>RNF-01 Rendimiento</td><td>Cache del catalogo, consultas indexadas, sin carga perezosa en la vista</td><td>Prueba de carga sobre el endpoint de cotizacion midiendo el percentil 95</td></tr>
+    <tr><td>RNF-02 Escalabilidad</td><td>Servicio sin estado mas HPA</td><td>Inyeccion de carga y observacion del numero de replicas</td></tr>
+    <tr><td>RNF-03 Disponibilidad</td><td>Tres replicas, PDB, actualizacion progresiva</td><td>Simulacion de caida de un nodo durante un despliegue</td></tr>
+    <tr><td>RNF-04 Tolerancia a fallos</td><td>Cortacircuito, reintento, tiempo limite y respaldo</td><td>Apagar el core simulado y comprobar respuesta degradada y estado del cortacircuito en Actuator</td></tr>
+    <tr><td>RNF-05 Consistencia</td><td>Transaccion explicita en el caso de uso de emision</td><td>Prueba de integracion que fuerza un fallo tras crear la poliza y verifica que no queden cuotas huerfanas</td></tr>
+    <tr><td>RNF-06 Idempotencia</td><td>Clave de idempotencia mas restriccion de unicidad</td><td>Prueba automatizada de doble envio</td></tr>
+    <tr><td>RNF-07 Modificabilidad</td><td>Strategy, puertos y separacion en modulos</td><td>Ejercicio de anadir un ramo nuevo y contar los archivos modificados</td></tr>
+    <tr><td>RNF-08 Portabilidad</td><td>Configuracion externa y contenedor</td><td>Ejecucion del mismo artefacto en los tres entornos</td></tr>
+    <tr><td>RNF-09 Observabilidad</td><td>Actuator, metricas Prometheus, registro de auditoria</td><td>Consulta de los endpoints de gestion</td></tr>
+    <tr><td>RNF-10 Seguridad</td><td>Enmascaramiento de datos, contenedor sin privilegios, secretos externos</td><td>Revision de las respuestas del API y del manifiesto del despliegue</td></tr>
+    <tr><td>RNF-11 Mantenibilidad</td><td>Dominio aislado y comprobable</td><td>Reporte de cobertura JaCoCo en el pipeline</td></tr>
+    <tr><td>RNF-12 Trazabilidad</td><td>Eventos de dominio y suscriptor de auditoria</td><td>Inspeccion del registro AUDITORIA tras un flujo completo</td></tr>
+  </table>
+
+  <h2>7.1 Riesgos y deuda tecnica reconocida</h2>
+  <p>Un informe honesto declara lo que falta. Estos puntos estan identificados y priorizados para la siguiente
+  iteracion:</p>
+  <table>
+    <tr><th style="width:30%">Deuda</th><th style="width:34%">Riesgo</th><th>Mitigacion prevista</th></tr>
+    <tr><td>Esquema generado por el ORM</td><td>Cambios no controlados en produccion</td><td>Migrar a Flyway con scripts versionados</td></tr>
+    <tr><td>Cache local al pod</td><td>Incoherencia entre replicas tras un cambio de catalogo</td><td>Cache distribuida en Redis con expiracion</td></tr>
+    <tr><td>Eventos publicados en memoria</td><td>Perdida de eventos si el proceso cae tras confirmar la transaccion</td><td>Patron Outbox transaccional con publicacion a Kafka</td></tr>
+    <tr><td>Sin autenticacion propia</td><td>Dependencia total del gateway</td><td>Validacion de token JWT en el propio servicio</td></tr>
+    <tr><td>Prima de renovacion con factores por defecto</td><td>Tarifa imprecisa en ramos con factores variables</td><td>Persistir los factores de la cotizacion original</td></tr>
+  </table>
+</section>
+
+<!-- ================= 8. CONCLUSIONES ================= -->
+<section class="pagina">
+  <h1>8. Conclusiones</h1>
+  <ol>
+    <li><b>La arquitectura es una decision economica antes que tecnica.</b> Aislar el dominio del seguro no
+    hace el codigo mas bonito: hace que un cambio de tarifa cueste un despliegue de un servicio pequeno en
+    lugar de una ventana nocturna del core bancario. El valor de la hexagonal en este caso se mide en tiempo
+    de salida al mercado, no en elegancia.</li>
+
+    <li><b>Una restriccion que el compilador verifica vale mas que un acuerdo de equipo.</b> Declarar
+    <code>polizas-domain</code> sin dependencias convierte la regla de dependencia en algo imposible de violar
+    por descuido. Las convenciones que solo viven en la documentacion se erosionan; las que viven en el sistema
+    de construccion, no.</li>
+
+    <li><b>Los patrones resuelven problemas concretos o son decoracion.</b> Strategy existe porque BancoNew
+    anadira ramos; la idempotencia existe porque los canales moviles reintentan; el cortacircuito existe porque
+    el core bancario tiene ventanas de mantenimiento. Cada patron del prototipo se puede trazar a un requisito
+    y a un fragmento de codigo verificable.</li>
+
+    <li><b>El modelado UML cumplio una funcion de diseno, no de documentacion posterior.</b> El diagrama de
+    casos de uso definio los puertos de entrada, el de clases fijo donde vive cada invariante, el de secuencia
+    revelo el limite transaccional y el de despliegue conecto el diseno con los atributos de disponibilidad y
+    escalabilidad.</li>
+
+    <li><b>La resiliencia se disena, no se anade.</b> Los mecanismos de cortacircuito, reintento, tiempo limite
+    e idempotencia se ubicaron en los adaptadores, de modo que el nucleo de negocio permanece limpio y esos
+    mecanismos pueden ajustarse por configuracion sin tocar reglas del seguro.</li>
+
+    <li><b>La modularidad habilita una evolucion gradual hacia microservicios.</b> Si manana la gestion de
+    siniestros justifica su propio servicio, los puertos ya senalan por donde cortar y el modelo de dominio
+    ya esta separado del transporte y de la persistencia.</li>
+
+    <li><b>Lo aprendido excede el prototipo.</b> El ejercicio mostro que la calidad arquitectonica se sostiene
+    en tres practicas repetibles: expresar los requisitos no funcionales como escenarios medibles, ubicar cada
+    regla en el objeto que la posee y verificar la arquitectura con pruebas que fallarian si el acoplamiento
+    regresara.</li>
+  </ol>
+
+  <h2>8.1 Trabajo futuro</h2>
+  <ul>
+    <li>Patron Outbox transaccional y publicacion de eventos hacia Kafka.</li>
+    <li>Segregacion de lectura y escritura para las consultas de cartera de alto volumen.</li>
+    <li>Trazas distribuidas con OpenTelemetry para seguir una cotizacion a traves del gateway y del core.</li>
+    <li>Pruebas de contrato con el core bancario y pruebas de caos sobre el cortacircuito.</li>
+    <li>Portal de autogestion para el cliente asegurado sobre el mismo conjunto de puertos de entrada.</li>
+  </ul>
+</section>
+
+<!-- ================= 9. REFERENCIAS ================= -->
+<section class="pagina">
+  <h1>9. Referencias</h1>
+  <p>Referencias en formato APA, septima edicion.</p>
+
+  <div class="ref">Bass, L., Clements, P., &amp; Kazman, R. (2021). <i>Software architecture in practice</i> (4.<sup>a</sup> ed.). Addison-Wesley.</div>
+  <div class="ref">Cockburn, A. (2005). <i>Hexagonal architecture</i>. https://alistair.cockburn.us/hexagonal-architecture/</div>
+  <div class="ref">Evans, E. (2004). <i>Domain-driven design: Tackling complexity in the heart of software</i>. Addison-Wesley.</div>
+  <div class="ref">Fowler, M. (2002). <i>Patterns of enterprise application architecture</i>. Addison-Wesley.</div>
+  <div class="ref">Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1995). <i>Design patterns: Elements of reusable object-oriented software</i>. Addison-Wesley.</div>
+  <div class="ref">Homer, A., Sharp, J., Brader, L., Narumoto, M., &amp; Swanson, T. (2014). <i>Cloud design patterns: Prescriptive architecture guidance for cloud applications</i>. Microsoft Patterns &amp; Practices.</div>
+  <div class="ref">International Organization for Standardization. (2011). <i>ISO/IEC 25010:2011. Systems and software engineering. Systems and software Quality Requirements and Evaluation (SQuaRE). System and software quality models</i>. ISO.</div>
+  <div class="ref">Martin, R. C. (2018). <i>Clean architecture: A craftsman's guide to software structure and design</i>. Prentice Hall.</div>
+  <div class="ref">Newman, S. (2021). <i>Building microservices: Designing fine-grained systems</i> (2.<sup>a</sup> ed.). O'Reilly Media.</div>
+  <div class="ref">Nygard, M. T. (2018). <i>Release it! Design and deploy production-ready software</i> (2.<sup>a</sup> ed.). Pragmatic Bookshelf.</div>
+  <div class="ref">Object Management Group. (2017). <i>Unified Modeling Language specification, version 2.5.1</i>. OMG. https://www.omg.org/spec/UML/</div>
+  <div class="ref">Richards, M., &amp; Ford, N. (2020). <i>Fundamentals of software architecture: An engineering approach</i>. O'Reilly Media.</div>
+  <div class="ref">Vernon, V. (2013). <i>Implementing domain-driven design</i>. Addison-Wesley.</div>
+
+  <h2>Anexo A. Enlaces del entregable</h2>
+  <table>
+    <tr><th style="width:34%">Recurso</th><th>Ubicacion</th></tr>
+    <tr><td>Repositorio del prototipo</td><td>github.com/&lt;organizacion&gt;/polizas-banconew</td></tr>
+    <tr><td>Documentacion de API</td><td><code>/swagger-ui.html</code> con el servicio en ejecucion</td></tr>
+    <tr><td>Fuentes editables de los diagramas</td><td><code>docs/uml/*.mmd</code></td></tr>
+    <tr><td>Manifiestos de despliegue</td><td><code>k8s/</code> y <code>docker-compose.yml</code></td></tr>
+    <tr><td>Pipeline de integracion continua</td><td><code>.github/workflows/ci.yml</code></td></tr>
+    <tr><td>Video de sustentacion</td><td>Enlace de YouTube no listado, por completar por el lider del equipo</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

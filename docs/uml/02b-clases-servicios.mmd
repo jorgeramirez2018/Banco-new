@@ -1,0 +1,63 @@
+classDiagram
+    direction TB
+
+    class CalculadoraPrima {
+        <<interface>>
+        +soporta(RamoSeguro) boolean
+        +calcular(SolicitudCotizacion) Dinero
+        +ramo() RamoSeguro
+    }
+    class CalculadoraPrimaBase {
+        <<abstract>>
+        +calcular(SolicitudCotizacion) Dinero
+        #primaTecnica(SolicitudCotizacion) Dinero
+        #factorRiesgo(SolicitudCotizacion)* BigDecimal
+    }
+    class CalculadoraPrimaVida {
+        #factorRiesgo(SolicitudCotizacion) BigDecimal
+    }
+    class CalculadoraPrimaAutomovil {
+        #factorRiesgo(SolicitudCotizacion) BigDecimal
+    }
+    class CalculadoraPrimaHogar {
+        #factorRiesgo(SolicitudCotizacion) BigDecimal
+    }
+    class CalculadoraPrimaDesempleo {
+        #factorRiesgo(SolicitudCotizacion) BigDecimal
+    }
+    class SelectorCalculadoraPrima {
+        -List~CalculadoraPrima~ calculadoras
+        +para(RamoSeguro) CalculadoraPrima
+        +cotizar(SolicitudCotizacion) Dinero
+    }
+    class SolicitudCotizacion {
+        <<record>>
+        -ProductoSeguro producto
+        -Cliente cliente
+        -Dinero sumaAsegurada
+        -Map factores
+        +factorEntero(String, int) int
+        +factorTexto(String, String) String
+    }
+    class PolizaFactory {
+        +crearCotizacion(...) Poliza
+        +generarPlanDeCuotas(Poliza) List~PagoPrima~
+    }
+    class SegmentoCliente {
+        <<enumeration>>
+        ESTANDAR
+        PREFERENTE
+        PATRIMONIAL
+        +factorDescuento() BigDecimal
+    }
+
+    CalculadoraPrimaBase ..|> CalculadoraPrima
+    CalculadoraPrimaVida --|> CalculadoraPrimaBase
+    CalculadoraPrimaAutomovil --|> CalculadoraPrimaBase
+    CalculadoraPrimaHogar --|> CalculadoraPrimaBase
+    CalculadoraPrimaDesempleo --|> CalculadoraPrimaBase
+    SelectorCalculadoraPrima o-- "1..*" CalculadoraPrima
+    CalculadoraPrima ..> SolicitudCotizacion : usa
+    CalculadoraPrimaBase ..> SegmentoCliente : aplica descuento
+    PolizaFactory ..> Poliza : crea
+    PolizaFactory ..> PagoPrima : crea

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: polizas-api
+  namespace: banconew
+spec:
+  type: ClusterIP
+  selector:
+    app: polizas-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

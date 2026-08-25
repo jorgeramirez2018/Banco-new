@@ -1,0 +1,20 @@
+flowchart TB
+    IN["<b>Adaptadores de entrada</b><br/>Controladores REST · OpenAPI · Procesos programados"]
+    PIN["<b>Puertos de entrada</b><br/>CotizarPolizaUseCase · EmitirPolizaUseCase · DebitarPrimaUseCase · ReportarSiniestroUseCase"]
+    APP["<b>Capa de aplicacion</b><br/>CotizacionService · PolizaService · PagoPrimaService · SiniestroService"]
+    DOM["<b>Dominio: Java puro, sin framework</b><br/>Agregados: Poliza, Cliente, Siniestro, PagoPrima<br/>Objetos de valor: Dinero, NumeroPoliza, PeriodoVigencia<br/>Servicios de dominio: Strategy de prima, PolizaFactory · Eventos de dominio"]
+    POUT["<b>Puertos de salida</b><br/>Repositorios · CoreBancarioPort · NotificacionPort · PublicadorEventosPort · GestorTransaccional"]
+    OUT["<b>Adaptadores de salida</b><br/>JPA y PostgreSQL · Core bancario con Circuit Breaker · Notificaciones · Bus de eventos · TransactionTemplate"]
+
+    IN --> PIN
+    PIN --> APP
+    APP --> DOM
+    APP --> POUT
+    POUT --> OUT
+
+    style IN fill:#F0F0F0,stroke:#444444,stroke-width:1px
+    style PIN fill:#FFFFFF,stroke:#444444
+    style APP fill:#FFFFFF,stroke:#444444
+    style DOM fill:#DDDDDD,stroke:#222222,stroke-width:2px
+    style POUT fill:#FFFFFF,stroke:#444444
+    style OUT fill:#F0F0F0,stroke:#444444

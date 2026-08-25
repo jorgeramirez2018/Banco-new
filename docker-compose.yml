@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: polizas-postgres
+    environment:
+      POSTGRES_DB: polizas
+      POSTGRES_USER: polizas
+      POSTGRES_PASSWORD: polizas
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polizas -d polizas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  polizas-api:
+    build: .
+    container_name: polizas-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/polizas
+      SPRING_DATASOURCE_USERNAME: polizas
+      SPRING_DATASOURCE_PASSWORD: polizas
+      CORE_BANCARIO_MODO: simulado
+      H2_CONSOLE: "false"
+    ports:
+      - "8080:8080"
+
+volumes:
+  datos-postgres:

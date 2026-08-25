@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: polizas-api
+  namespace: banconew
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: polizas-api

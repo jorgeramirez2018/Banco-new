@@ -1,0 +1,64 @@
+flowchart TB
+    classDef actor fill:#1F3A5F,stroke:#0E1F33,color:#FFFFFF
+    classDef caso fill:#E8F0FA,stroke:#1F3A5F,color:#12263A
+    classDef modulo fill:#FAFCFF,stroke:#7A8DA6,color:#12263A
+
+    A1(["Cliente<br/>asegurado"]):::actor
+    A2(["Asesor<br/>comercial"]):::actor
+    A3(["Analista de<br/>siniestros"]):::actor
+    A5(["Proceso<br/>programado"]):::actor
+    A4(["Core Bancario<br/>(actor secundario)"]):::actor
+
+    subgraph SIS["Sistema de Gestion de Polizas BancoNew"]
+        direction TB
+
+        subgraph M1["Modulo de contratacion"]
+            direction TB
+            UC1["CU-01<br/>Registrar cliente"]:::caso
+            UC2["CU-02<br/>Consultar catalogo"]:::caso
+            UC3["CU-03<br/>Cotizar poliza"]:::caso
+            UC4["CU-04<br/>Emitir poliza"]:::caso
+            UC5["CU-05<br/>Consultar poliza"]:::caso
+        end
+
+        subgraph M2["Modulo de cartera"]
+            direction TB
+            UC6["CU-06<br/>Debitar prima"]:::caso
+            UC7["CU-07<br/>Suspender por mora"]:::caso
+            UC8["CU-08<br/>Cancelar poliza"]:::caso
+            UC9["CU-09<br/>Renovar poliza"]:::caso
+        end
+
+        subgraph M3["Modulo de siniestros"]
+            direction TB
+            UC10["CU-10<br/>Reportar siniestro"]:::caso
+            UC11["CU-11<br/>Analizar y decidir"]:::caso
+            UC12["CU-12<br/>Pagar indemnizacion"]:::caso
+        end
+    end
+
+    style SIS fill:#FFFFFF,stroke:#7A8DA6,color:#12263A
+    style M1 fill:#F7FAFF,stroke:#9AA9BD,color:#12263A
+    style M2 fill:#F7FAFF,stroke:#9AA9BD,color:#12263A
+    style M3 fill:#F7FAFF,stroke:#9AA9BD,color:#12263A
+
+    A1 --- UC1
+    A1 --- UC2
+    A1 --- UC5
+    A1 --- UC10
+    A2 --- UC3
+    A2 --- UC4
+    A2 --- UC8
+    A3 --- UC11
+    A3 --- UC12
+    A5 --- UC6
+    A5 --- UC9
+
+    M1 ~~~ M2
+    M2 ~~~ M3
+
+    UC6 -. "extend" .-> UC7
+    UC4 -. "include" .-> A4
+    UC6 -. "include" .-> A4
+    UC12 -. "include" .-> A4
+    UC1 -. "include" .-> A4

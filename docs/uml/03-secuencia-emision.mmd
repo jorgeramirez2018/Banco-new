@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor Asesor as Asesor comercial
+    participant API as PolizaController
+    participant UC as PolizaService
+    participant REP as Repositorios
+    participant POL as Poliza (agregado)
+    participant CORE as CoreBancarioPort
+    participant OUT as Eventos y notificaciones
+
+    Asesor->>API: POST /emision
+    API->>UC: emitir(polizaId)
+    Note over UC,REP: Inicio de transaccion
+    UC->>REP: buscarPorId(polizaId)
+    REP-->>UC: Poliza en estado COTIZADA
+    UC->>CORE: consultarCuenta(cuentaDebito)
+    Note right of CORE: Circuit Breaker,<br/>Retry y Timeout
+    CORE-->>UC: CuentaBancaria activa
+    UC->>POL: emitir(fechaHoy)
+    POL-->>UC: estado = VIGENTE
+    UC->>REP: guardar(poliza)
+    UC->>UC: generarPlanDeCuotas()
+    UC->>REP: guardarTodos(12 cuotas)
+    UC->>OUT: evento y correo
+    Note over UC,REP: Fin de transaccion
+    UC-->>API: PolizaResponse
+    API-->>Asesor: 200 OK, poliza vigente
+
+    alt Cuenta inactiva o core no disponible
+        CORE-->>UC: activa = false
+        UC-->>API: ReglaNegocioException
+        API-->>Asesor: 422 REGLA_NEGOCIO
+    end

@@ -1,0 +1,107 @@
+classDiagram
+    direction TB
+
+    class Poliza {
+        -UUID id
+        -NumeroPoliza numero
+        -UUID clienteId
+        -UUID productoId
+        -Dinero sumaAsegurada
+        -Dinero primaAnual
+        -PeriodoVigencia vigencia
+        -EstadoPoliza estado
+        +emitir(LocalDate)
+        +suspenderPorMora()
+        +rehabilitar()
+        +cancelar(String motivo)
+        +renovar(NumeroPoliza, Dinero, int, LocalDate) Poliza
+        +validarCoberturaEn(LocalDate)
+        +validarMontoReclamado(Dinero)
+        +valorCuota() Dinero
+    }
+    class Cliente {
+        -UUID id
+        -Documento documento
+        -String nombreCompleto
+        -String correo
+        -String cuentaBancaria
+        -SegmentoCliente segmento
+        +edadA(LocalDate) int
+    }
+    class ProductoSeguro {
+        -UUID id
+        -String codigo
+        -RamoSeguro ramo
+        -BigDecimal tasaBasePorMil
+        -int plazoMeses
+        +validarSumaAsegurada(Dinero)
+    }
+    class Siniestro {
+        -UUID id
+        -String numeroCaso
+        -UUID polizaId
+        -Dinero montoReclamado
+        -Dinero montoAprobado
+        -EstadoSiniestro estado
+        +reportar()$ Siniestro
+        +enviarAAnalisis()
+        +aprobar(Dinero, String)
+        +rechazar(String)
+        +marcarPagado()
+    }
+    class PagoPrima {
+        -UUID id
+        -UUID polizaId
+        -int numeroCuota
+        -Dinero monto
+        -EstadoPago estado
+        -String claveIdempotencia
+        +aplicar(String, LocalDate, String)
+        +rechazar(String, String)
+        +estaEnMoraA(LocalDate) boolean
+    }
+    class Dinero {
+        <<value object>>
+        -BigDecimal valor
+        -Moneda moneda
+        +sumar(Dinero) Dinero
+        +multiplicar(BigDecimal) Dinero
+        +dividir(int) Dinero
+    }
+    class PeriodoVigencia {
+        <<value object>>
+        -LocalDate inicio
+        -LocalDate fin
+        +cubre(LocalDate) boolean
+        +renovarPor(int) PeriodoVigencia
+    }
+    class NumeroPoliza {
+        <<value object>>
+        -String valor
+        +generar(int, long)$ NumeroPoliza
+    }
+    class Cobertura {
+        <<value object>>
+        -String nombre
+        -Dinero limiteAsegurado
+        -BigDecimal deduciblePorcentaje
+    }
+    class EstadoPoliza {
+        <<enumeration>>
+        COTIZADA
+        VIGENTE
+        SUSPENDIDA
+        CANCELADA
+        VENCIDA
+        RENOVADA
+    }
+
+    Cliente "1" --> "0..*" Poliza : contrata
+    ProductoSeguro "1" --> "0..*" Poliza : instancia
+    Poliza "1" --> "0..*" PagoPrima : plan de cuotas
+    Poliza "1" --> "0..*" Siniestro : reclamaciones
+    Poliza "1" *-- "1" PeriodoVigencia
+    Poliza "1" *-- "1" NumeroPoliza
+    Poliza "1" *-- "1..*" Cobertura
+    Poliza "1" *-- "2" Dinero
+    Poliza ..> EstadoPoliza

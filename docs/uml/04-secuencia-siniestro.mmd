@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor Cliente as Cliente asegurado
+    actor Analista as Analista de siniestros
+    participant API as SiniestroController
+    participant UC as SiniestroService
+    participant POL as Poliza (agregado)
+    participant SIN as Siniestro (agregado)
+    participant CORE as CoreBancarioPort
+
+    Cliente->>API: POST /siniestros
+    API->>UC: reportar(comando)
+    UC->>POL: validarCoberturaEn(fecha)
+    UC->>POL: validarMontoReclamado(monto)
+    UC->>SIN: reportar(...)
+    SIN-->>UC: estado = REPORTADO
+    API-->>Cliente: 201 con numero de caso
+
+    Analista->>API: POST /analisis
+    API->>UC: enviarAAnalisis(id)
+    UC->>SIN: enviarAAnalisis()
+    SIN-->>UC: estado = EN_ANALISIS
+
+    Analista->>API: POST /decision
+    alt Reclamacion procedente
+        UC->>SIN: aprobar(monto, sustento)
+        SIN-->>UC: estado = APROBADO
+        Analista->>API: POST /pago
+        UC->>CORE: abonar(OrdenAbono)
+        CORE-->>UC: transaccion exitosa
+        UC->>SIN: marcarPagado()
+        SIN-->>UC: estado = PAGADO
+    else Reclamacion improcedente
+        UC->>SIN: rechazar(motivo)
+        SIN-->>UC: estado = RECHAZADO
+    end
